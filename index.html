@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>人工阴道上皮化综合评分（NES）评分系统</title>
+<style>
+  :root{
+    --bg:#eef1f4; --panel:#ffffff; --ink:#1b2733; --muted:#5b6b7a; --line:#dde3ea;
+    --blue:#1f6fb2; --blue-s:#eaf2f9; --teal:#0f8a6b; --teal-s:#e7f5f0;
+    --violet:#6b51c0; --violet-s:#efebfa; --amber:#c47a16; --red:#c0392b; --green:#1f8a5b;
+    --shadow:0 1px 2px rgba(20,40,60,.05),0 8px 24px rgba(20,40,60,.06);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:
+      radial-gradient(900px 500px at 85% -10%, #e6eef6 0, transparent 60%),
+      var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+    line-height:1.5; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1180px;margin:0 auto;padding:26px 20px 60px}
+  header.top{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px;justify-content:space-between;margin-bottom:6px}
+  h1{font-size:23px;margin:0;letter-spacing:.2px}
+  h1 .en{display:block;font-size:12px;font-weight:500;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-top:4px}
+  .mode{display:inline-flex;background:#dfe6ee;border-radius:10px;padding:3px;gap:2px}
+  .mode button{border:0;background:transparent;padding:8px 16px;border-radius:8px;font:inherit;font-size:13px;cursor:pointer;color:var(--muted);font-weight:600}
+  .mode button.on{background:var(--panel);color:var(--ink);box-shadow:var(--shadow)}
+  .disclaimer{background:#fff7e8;border:1px solid #f0dcae;color:#7a5a17;font-size:12.5px;border-radius:10px;padding:10px 14px;margin:14px 0 18px}
+  .meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow);margin-bottom:18px}
+  .meta label{display:block;font-size:11.5px;color:var(--muted);font-weight:600;margin-bottom:4px;letter-spacing:.3px}
+  .meta input,.meta select{width:100%;border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:inherit;font-size:13px;background:#fbfcfd}
+  .grid{display:grid;grid-template-columns:1fr 330px;gap:22px;align-items:start}
+  @media(max-width:880px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);margin-bottom:18px;overflow:hidden}
+  .card>.head{display:flex;align-items:center;gap:10px;padding:14px 18px;border-left:5px solid var(--c)}
+  .card .head .badge{font-size:11px;font-weight:700;color:#fff;background:var(--c);border-radius:6px;padding:2px 8px;letter-spacing:.4px}
+  .card .head h2{font-size:15px;margin:0;flex:1}
+  .card .head .w{font-size:11.5px;color:var(--muted);font-weight:600}
+  .row{display:grid;grid-template-columns:1fr;gap:8px;padding:13px 18px;border-top:1px solid var(--line)}
+  .row .lbl{font-size:13.5px;font-weight:600}
+  .row .lbl .rtag{font-size:10px;color:var(--violet);border:1px solid var(--violet);border-radius:4px;padding:0 4px;margin-left:6px;vertical-align:1px;font-weight:700}
+  .opts{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+  .opts button{border:1px solid var(--line);background:#fbfcfd;border-radius:9px;padding:8px 8px;font:inherit;font-size:12px;color:var(--muted);cursor:pointer;text-align:left;line-height:1.3;transition:.12s;min-height:46px;display:flex;flex-direction:column;justify-content:center}
+  .opts button .sc{font-weight:800;font-size:11px;opacity:.6;margin-bottom:2px}
+  .opts button:hover{border-color:var(--c)}
+  .opts button.sel{background:var(--c);color:#fff;border-color:var(--c)}
+  .opts button.sel .sc{opacity:.85}
+  /* summary */
+  .summary{position:sticky;top:18px}
+  .gauge-wrap{display:flex;flex-direction:column;align-items:center;padding:22px 0 6px}
+  .gauge{width:168px;height:168px;border-radius:50%;display:grid;place-items:center;
+    background:conic-gradient(var(--gc) calc(var(--p)*1%*3.6),#e7ecf1 0);transition:.4s}
+  .gauge .inner{width:130px;height:130px;border-radius:50%;background:var(--panel);display:grid;place-items:center;text-align:center;box-shadow:inset 0 0 0 1px var(--line)}
+  .gauge .val{font-size:40px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+  .gauge .max{font-size:12px;color:var(--muted);margin-top:2px}
+  .interp{margin:8px 16px 4px;text-align:center;font-size:13px;font-weight:700;padding:8px;border-radius:10px}
+  .dimbars{padding:6px 18px 4px}
+  .dimbar{margin:11px 0}
+  .dimbar .t{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px}
+  .dimbar .t b{font-variant-numeric:tabular-nums}
+  .track{height:9px;background:#e7ecf1;border-radius:6px;overflow:hidden}
+  .track>i{display:block;height:100%;width:0;border-radius:6px;transition:.4s}
+  .actions{display:flex;gap:8px;padding:14px 18px 18px;flex-wrap:wrap}
+  .actions button{flex:1;border:1px solid var(--line);background:#fbfcfd;border-radius:10px;padding:10px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;color:var(--ink)}
+  .actions button.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+  .actions button:hover{filter:brightness(.97)}
+  .foot{font-size:11.5px;color:var(--muted);margin-top:10px;line-height:1.6}
+  .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:#1b2733;color:#fff;padding:10px 18px;border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:.25s}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  @media print{
+    body{background:#fff} .mode,.actions,.disclaimer .x{display:none}
+    .opts button:not(.sel){display:none} .opts{grid-template-columns:1fr}
+    .opts button.sel{color:#000;background:#eee;border-color:#999}
+    .grid{grid-template-columns:1fr} .summary{position:static}
+    .card,.meta,.gauge .inner{box-shadow:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>人工阴道上皮化综合评分（NES）<span class="en">Neovaginal Epithelialization Score · 以覆盖为核心</span></h1>
+    <div class="mode" id="mode">
+      <button data-m="C" class="on">NES‑C 临床版</button>
+      <button data-m="R">NES‑R 研究版</button>
+    </div>
+  </header>
+
+  <div class="disclaimer"><b>说明：</b>本工具为<b>探索性研究用评分</b>，各维度权重（覆盖≈60%·质量≈30%·微环境≈10%）与分界值<b>均为暂定、待更大队列校准</b>，不作为独立临床诊断依据。临床版（NES‑C）仅含可部署的形态/功能指标；研究版（NES‑R）加入分子与微环境指标。</div>
+
+  <div class="meta">
+    <div><label>患者编号</label><input id="pid" placeholder="如 MRKH-001"></div>
+    <div><label>随访时点</label><select id="tp"><option value="">—</option><option>术前</option><option>D14</option><option>M1</option><option>M3</option><option>M6</option></select></div>
+    <div><label>评估日期</label><input id="dt" type="date"></div>
+    <div><label>评估者</label><input id="rater" placeholder="姓名/工号"></div>
+  </div>
+
+  <div class="grid">
+    <div id="cards"></div>
+    <div class="summary">
+      <div class="card" style="--c:var(--blue)">
+        <div class="gauge-wrap">
+          <div class="gauge" id="gauge" style="--p:0;--gc:var(--blue)"><div class="inner"><div><div class="val" id="total">—</div><div class="max">NES / 100</div></div></div></div>
+        </div>
+        <div class="interp" id="interp" style="background:#eef1f4;color:var(--muted)">请完成评分</div>
+        <div class="dimbars" id="dimbars"></div>
+        <div class="actions">
+          <button class="primary" onclick="copySummary()">复制摘要</button>
+          <button onclick="window.print()">打印 / PDF</button>
+          <button onclick="resetAll()">重置</button>
+        </div>
+        <div class="foot" style="padding:0 18px 16px">完成度 <b id="prog">0/0</b> 项 · 评分按各指标“达成/成熟方向”计 0–2 分；维度得分=已评项均值×50；总分按维度权重加权（仅就已评维度归一）。</div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const DIMS=[
+ {key:'coverage',name:'覆盖维度',badge:'核心',color:'var(--blue)',wC:.65,wR:.60,items:[
+   {id:'cov1',name:'鳞状上皮覆盖范围与连续性',opts:['<50% 或不连续','50–90% 部分连续','≥90% 且连续']},
+   {id:'cov2',name:'Schiller 碘阳性面积',opts:['<30%','30–70%','>70%']},
+   {id:'cov3',name:'去间皮化（残留间皮）',opts:['大量残留间皮','少量残留','无残留·完全去间皮化']},
+   {id:'cov4',name:'覆盖完整性 / 裸露缺损',opts:['明显裸露/缺损','小片缺损','无裸露']},
+ ]},
+ {key:'quality',name:'覆盖质量 / 成熟维度',badge:'次要',color:'var(--teal)',wC:.35,wR:.30,items:[
+   {id:'q1',name:'上皮厚度 / 层数',opts:['菲薄 / 少层','中等','充分复层']},
+   {id:'q2',name:'分层与分化梯度',opts:['无明显分层','部分分层','清晰基底→中→表']},
+   {id:'q3',name:'角化状态',opts:['明显异常角化','轻度','正常无异常角化']},
+   {id:'q4',name:'表层糖原沉积（PAS）',opts:['缺乏','中等','丰富']},
+   {id:'q5',name:'细胞学成熟指数',opts:['副基底为主','中层为主','表层比例高·成熟']},
+   {id:'q6',name:'鳞状分化 CK13',r:true,opts:['阴性 / 弱','中等','强阳·成熟分布']},
+   {id:'q7',name:'增殖定位 Ki‑67',r:true,opts:['弥漫全层','基底+部分上层','局限基底']},
+ ]},
+ {key:'micro',name:'微环境维度',badge:'研究级',color:'var(--violet)',wC:0,wR:.10,rdim:true,items:[
+   {id:'m1',name:'局部 pH',opts:['>5.0','4.5–5.0','<4.5 趋酸']},
+   {id:'m2',name:'乳酸杆菌丰度 / CST',opts:['低 / BV 样','中等','高·乳杆菌主导']},
+   {id:'m3',name:'乳酸水平',opts:['低','中','高']},
+   {id:'m4',name:'脂质介质平衡 SPM/LT',opts:['偏炎症（LT高）','中间','偏消退（SPM高）']},
+ ]},
+];
+const state={}; let mode='C';
+
+function render(){
+  const root=document.getElementById('cards'); root.innerHTML='';
+  DIMS.forEach(d=>{
+    if(d.rdim && mode==='C') return;
+    const card=document.createElement('div'); card.className='card'; card.style.setProperty('--c',d.color);
+    card.innerHTML=`<div class="head"><span class="badge">${d.badge}</span><h2>${d.name}</h2><span class="w">权重 ${Math.round((mode==='C'?d.wC:d.wR)*100)}%</span></div>`;
+    d.items.forEach(it=>{
+      if(it.r && mode==='C') return;
+      const row=document.createElement('div'); row.className='row';
+      row.innerHTML=`<div class="lbl">${it.name}${it.r?'<span class="rtag">R</span>':''}</div>`;
+      const opts=document.createElement('div'); opts.className='opts';
+      it.opts.forEach((o,s)=>{
+        const b=document.createElement('button'); b.innerHTML=`<span class="sc">${s} 分</span>${o}`;
+        if(state[it.id]===s) b.classList.add('sel');
+        b.onclick=()=>{state[it.id]=(state[it.id]===s?undefined:s); render(); compute();};
+        opts.appendChild(b);
+      });
+      row.appendChild(opts); card.appendChild(row);
+    });
+    root.appendChild(card);
+  });
+}
+
+function dimScore(d){
+  const items=d.items.filter(it=>!(it.r&&mode==='C'));
+  const scored=items.filter(it=>state[it.id]!==undefined);
+  if(!scored.length) return null;
+  const sum=scored.reduce((a,it)=>a+state[it.id],0);
+  return {pct:sum/(scored.length*2)*100, n:scored.length, tot:items.length};
+}
+function compute(){
+  let wsum=0, acc=0, scoredAll=0, totAll=0;
+  const bars=[];
+  DIMS.forEach(d=>{
+    if(d.rdim && mode==='C') return;
+    const items=d.items.filter(it=>!(it.r&&mode==='C'));
+    totAll+=items.length;
+    const ds=dimScore(d); const w=(mode==='C'?d.wC:d.wR);
+    if(ds){ wsum+=w; acc+=w*ds.pct; scoredAll+=ds.n; }
+    bars.push({d,ds,w});
+  });
+  const total= wsum? acc/wsum : null;
+  // gauge
+  const g=document.getElementById('gauge'), tEl=document.getElementById('total');
+  if(total===null){ tEl.textContent='—'; g.style.setProperty('--p',0); }
+  else { tEl.textContent=Math.round(total); g.style.setProperty('--p',total); }
+  // interp
+  const ip=document.getElementById('interp');
+  let col=getComputedStyle(document.documentElement),txt,bg,fg;
+  if(total===null){txt='请完成评分';bg='#eef1f4';fg='var(--muted)';g.style.setProperty('--gc','var(--blue)');}
+  else if(total>=75){txt='覆盖良好、趋成熟（提示快速良好型）';bg='#e7f5ee';fg='var(--green)';g.style.setProperty('--gc','var(--green)');}
+  else if(total>=50){txt='部分覆盖 / 延迟（延迟良好型倾向）';bg='#fdf3e3';fg='var(--amber)';g.style.setProperty('--gc','var(--amber)');}
+  else {txt='覆盖不良（持续不良型风险·建议密切随访/干预）';bg='#fbecea';fg='var(--red)';g.style.setProperty('--gc','var(--red)');}
+  ip.textContent=txt+'（分界暂定）'; ip.style.background=bg; ip.style.color=fg;
+  // dim bars
+  const db=document.getElementById('dimbars'); db.innerHTML='';
+  bars.forEach(({d,ds,w})=>{
+    const v=ds?Math.round(ds.pct):null;
+    const el=document.createElement('div'); el.className='dimbar';
+    el.innerHTML=`<div class="t"><span>${d.name} <span style="color:var(--muted)">·${Math.round(w*100)}%</span></span><b>${v===null?'—':v} ${ds?`<span style="color:var(--muted);font-weight:400">(${ds.n}/${ds.tot})</span>`:''}</b></div><div class="track"><i style="width:${v||0}%;background:${d.color}"></i></div>`;
+    db.appendChild(el);
+  });
+  document.getElementById('prog').textContent=scoredAll+'/'+totAll;
+}
+
+function summaryText(){
+  const meta=[['患者编号',pid.value],['时点',tp.value],['日期',dt.value],['评估者',rater.value]].filter(x=>x[1]).map(x=>x[0]+'：'+x[1]).join('　');
+  let lines=['人工阴道上皮化综合评分（NES）— '+(mode==='C'?'临床版 NES‑C':'研究版 NES‑R'), meta,''];
+  DIMS.forEach(d=>{ if(d.rdim&&mode==='C')return;
+    const ds=dimScore(d); lines.push(`【${d.name}】维度得分 ${ds?Math.round(ds.pct):'—'}`);
+    d.items.forEach(it=>{ if(it.r&&mode==='C')return;
+      const s=state[it.id]; lines.push(`  · ${it.name}：${s===undefined?'未评':s+' 分（'+it.opts[s]+'）'}`);});
+  });
+  const t=document.getElementById('total').textContent;
+  lines.push('', `总分 NES = ${t} / 100`, document.getElementById('interp').textContent,
+    '（探索性工具，权重/分界暂定待校准，不作独立诊断依据）');
+  return lines.join('\n');
+}
+function copySummary(){ const txt=summaryText();
+  navigator.clipboard?.writeText(txt).then(()=>toast('结果摘要已复制')).catch(()=>fallbackCopy(txt)); }
+function fallbackCopy(t){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('结果摘要已复制')}catch(e){toast('复制失败，请手动选择')}a.remove();}
+function resetAll(){ if(!confirm('确定清空所有评分？'))return; for(const k in state)delete state[k]; render(); compute(); }
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1600);}
+document.getElementById('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  document.querySelectorAll('#mode button').forEach(x=>x.classList.remove('on'));b.classList.add('on');mode=b.dataset.m;render();compute();});
+document.getElementById('dt').valueAsDate=new Date();
+render(); compute();
+</script>
+</body>
+</html>
